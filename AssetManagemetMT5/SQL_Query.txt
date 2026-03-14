@@ -1,0 +1,149 @@
+﻿----MACHINE TEST--6.1----
+
+Create database AssetManagement;
+use AssetManagement;
+
+CREATE TABLE Login (
+    Id INT PRIMARY KEY IDENTITY(1,1),
+    Username VARCHAR(50) NOT NULL UNIQUE,
+    PasswordHash VARCHAR(256) NOT NULL,
+    UserType VARCHAR(20) NOT NULL CHECK (UserType IN ('Admin','PurchaseManager'))
+);
+
+CREATE TABLE UserRegistration (
+    UId INT PRIMARY KEY IDENTITY(1,1),
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Age INT,
+    Gender VARCHAR(10),
+    Address VARCHAR(200),
+    PhoneNumber VARCHAR(15),
+    LoginId INT NOT NULL,
+    FOREIGN KEY (LoginId) REFERENCES Login(Id)
+);
+
+
+CREATE TABLE AssetMaster (
+    AmId INT PRIMARY KEY IDENTITY(1,1),
+    AmAtypeId INT NOT NULL,   -- FK to AssetType
+    AmMakeId INT NOT NULL,    -- FK to Vendor
+    AmAdId INT NOT NULL,      -- FK to AssetDefinition
+    AmModel VARCHAR(40),
+    AmSNumber VARCHAR(20) UNIQUE, -- Serial number must be unique
+    AmMyYear VARCHAR(10),
+    AmPDate DATE,
+    AmWarranty VARCHAR(1),
+    AmFrom DATE,
+    AmTo DATE,
+    FOREIGN KEY (AmAtypeId) REFERENCES AssetType(AtId),
+    FOREIGN KEY (AmMakeId) REFERENCES Vendor(VdId),
+    FOREIGN KEY (AmAdId) REFERENCES AssetDefinition(AdId)
+);
+
+
+CREATE TABLE AssetType (
+    AtId INT PRIMARY KEY IDENTITY(1,1),
+    AtName VARCHAR(50) NOT NULL,
+    Class VARCHAR(10) CHECK (Class IN ('HW','SW'))
+);
+
+
+CREATE TABLE AssetDefinition (
+    AdId INT PRIMARY KEY IDENTITY(1,1),
+    AdName VARCHAR(100) NOT NULL,
+    AdTypeId INT NOT NULL,
+    AdClass VARCHAR(10),
+    FOREIGN KEY (AdTypeId) REFERENCES AssetType(AtId)
+);
+
+
+CREATE TABLE Vendor (
+    VdId INT PRIMARY KEY IDENTITY(1,1),
+    VdName VARCHAR(100) NOT NULL,
+    VdType VARCHAR(40),
+    VdAtypeId INT,
+    VdFrom DATE,
+    VdTo DATE,
+    VdAddr VARCHAR(200),
+    FOREIGN KEY (VdAtypeId) REFERENCES AssetType(AtId)
+);
+
+CREATE TABLE PurchaseOrder (
+    PdId INT PRIMARY KEY IDENTITY(1,1),
+    PdOrderNo VARCHAR(10) NOT NULL,
+    PdAdId INT NOT NULL,
+    PdTypeId INT NOT NULL,
+    PdQty INT NOT NULL,
+    PdVendorId INT NOT NULL,
+    PdDate DATE,
+    PdDDate DATE,
+    PdStatus VARCHAR(50),
+    FOREIGN KEY (PdAdId) REFERENCES AssetDefinition(AdId),
+    FOREIGN KEY (PdTypeId) REFERENCES AssetType(AtId),
+    FOREIGN KEY (PdVendorId) REFERENCES Vendor(VdId)
+);
+
+--SEED DATA-------
+INSERT INTO AssetType (AtName, Class) VALUES
+('Mobile', 'HW'),
+('Thermal Printer', 'HW'),
+('Sensor', 'HW'),
+('Gateway', 'HW'),
+('Laptop', 'HW'),
+('Boom Barrier', 'HW');
+
+INSERT INTO AssetDefinition (AdName, AdTypeId, AdClass) VALUES
+('Geo Magnetic Sensor - Ground', 3, 'HW'),
+('LoRa Gateway - Tata', 4, 'HW'),
+('Mobile Phone', 1, 'HW'),
+('Laser Printer - Colour', 2, 'HW'),
+('Laptop', 5, 'HW'),
+('Desktop', 5, 'HW'),
+('Mobile Charger', 1, 'HW'),
+('Printer Charger', 2, 'HW'),
+('Thermal Printer', 2, 'HW'),
+('LoRa Gateway - ICFOSS', 4, 'HW');
+
+
+INSERT INTO Vendor (VdName, VdType, VdAtypeId, VdFrom, VdTo, VdAddr) VALUES
+('Samsung', 'Supplier', 1, '2019-06-15', '2099-12-31', 'Seoul, South Korea'),
+('MI', 'Supplier', 1, '2019-06-15', '2099-12-31', 'Beijing, China'),
+('Vivo', 'Supplier', 1, '2019-06-15', '2099-12-31', 'Shenzhen, China'),
+('Softland India', 'Supplier', 2, '2019-06-15', '2099-12-31', 'Kerala, India'),
+('Mobio', 'Supplier', 3, '2019-06-15', '2099-12-31', 'Mumbai, India'),
+('ICOFSS', 'Supplier', 4, '2019-06-15', '2099-12-31', 'Trivandrum, India'),
+('WiFi Solutions', 'Supplier', 5, '2019-06-15', '2099-12-31', 'Delhi, India'),
+('Talent Services', 'Supplier', 6, '2019-06-15', '2099-12-31', 'Chennai, India');
+
+
+INSERT INTO PurchaseOrder (PdOrderNo, PdAdId, PdTypeId, PdQty, PdVendorId, PdDate, PdDDate, PdStatus) VALUES
+('PO1001', 3, 1, 10, 1, '2026-03-01', '2026-03-10', 'PO - Raised with Supplier'),
+('PO1002', 5, 5, 5, 7, '2026-03-02', '2026-03-12', 'Awaiting Delivery by Supplier'),
+('PO1003', 9, 2, 3, 4, '2026-03-03', '2026-03-15', 'Consignment Received'),
+('PO1004', 10, 4, 2, 6, '2026-03-04', '2026-03-16', 'Asset Details registered internally');
+
+
+--for testing---
+-- Insert sample to assets  assets for testing----
+------------------------------------------------------
+
+INSERT INTO AssetMaster 
+(AmAtypeId, AmMakeId, AmAdId, AmModel, AmSNumber, AmMyYear, AmPDate, AmWarranty, AmFrom, AmTo)
+VALUES
+-- Samsung Mobile Phone
+(1, 1, 3, 'Galaxy S21', 'SN12345', '2025', '2026-03-01', 'Y', '2026-03-01', '2028-03-01'),
+
+-- MI Mobile Phone
+(1, 2, 3, 'Redmi Note 12', 'SN67890', '2025', '2026-03-02', 'Y', '2026-03-02', '2028-03-02'),
+
+-- Softland Thermal Printer
+(2, 4, 9, 'Thermal Printer T100', 'SN54321', '2024', '2026-03-03', 'N', '2026-03-03', '2027-03-03');
+
+select * from AssetMaster;
+
+
+-- Seed Login users
+INSERT INTO Login (Username, Password, UserType)
+VALUES
+('admin', 'admin@123', 'Admin'),
+('pmgr', 'pmgr@123', 'Purchase Manager');
